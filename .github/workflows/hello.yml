@@ -1,9 +1,39 @@
-name: Hello World
+name: CI/CD
 
-on: push
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
 
 jobs:
-  hello:
+  ci:
     runs-on: ubuntu-latest
+
     steps:
-      - run: echo "Hello World"
+      - uses: actions/checkout@v4
+
+      - name: Check website
+        run: test -s index.html
+
+      - name: Prepare website
+        run: |
+          mkdir public
+          cp index.html public/
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: public
+
+  cd:
+    needs: ci
+    runs-on: ubuntu-latest
+
+    environment:
+      name: github-pages
+
+    steps:
+      - uses: actions/deploy-pages@v4
